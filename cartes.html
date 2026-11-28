@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e10">
+<link rel="manifest" href="manifest.json">
+<title>Below – Mes cartes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <a class="btn" href="parametres.html">← Paramètres</a>
+  <h1>Mes cartes</h1>
+  <p class="s">Appuie sur « Photo » pour changer une face ou un dos : prends la carte en photo (bien à plat, bien éclairée) ou choisis une image de ta galerie, puis place le carré bleu sur la carte.</p>
+  <div id="list"></div>
+  <p class="s">Le bouton ↺ remet la carte d’origine.</p>
+</main>
+
+<div id="crop">
+  <canvas id="cc"></canvas>
+  <div id="cbar">
+    <div class="row"><label style="flex:0 0 90px">Taille</label><input type="range" id="csz" min="10" max="100" value="50"></div>
+    <div class="row"><label style="flex:0 0 90px">Rotation</label><input type="range" id="crot" min="-30" max="30" value="0"></div>
+    <div class="row"><button id="cno" style="flex:1">Annuler</button><button class="go" id="cok" style="flex:1;font-size:17px;padding:13px">Valider</button></div>
+  </div>
+</div>
+<input type="file" id="pick" accept="image/*" hidden>
+<script src="below.js"></script>
+<script>
+let tgt=null;
+async function list(){
+  await loadAll();
+  const box=$('#list');box.innerHTML='';
+  CARDS.forEach(([id,name])=>{
+    const r=document.createElement('div');r.className='crow';
+    const c=document.createElement('canvas');c.width=50;c.height=70;c.getContext('2d').drawImage(IMG[id],0,0,50,70);
+    const s=document.createElement('span');s.textContent=name;
+    const b=document.createElement('button');b.textContent='Photo';b.onclick=()=>{tgt=id;$('#pick').value='';$('#pick').click()};
+    const z=document.createElement('button');z.textContent='↺';z.onclick=async()=>{await idb('del','c_'+id);list()};
+    r.append(c,s,b,z);box.append(r);
+  });
+}
+list();
+
+/* Recadrage */
+let bmp=null,K=1,OX=0,OY=0,R={x:0,y:0,w:0};
+const cc=$('#cc'),cg=cc.getContext('2d');
+const ang=()=>$('#crot').value*Math.PI/180;
+$('#pick').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  bmp=await createImageBitmap(f);
+  $('#crop').classList.add('on');
+  cc.width=innerWidth;cc.height=innerHeight-190;
+  K=Math.min(cc.width/bmp.width,cc.height/bmp.height);OX=(cc.width-bmp.width*K)/2;OY=(cc.height-bmp.height*K)/2;
+  R={x:cc.width/2,y:cc.height/2,w:Math.min(bmp.width,bmp.height/1.4)*K*.8};
+  $('#csz').value=Math.round(R.w/(bmp.width*K)*100);$('#crot').value=0;draw();
+};
+function draw(){
+  cg.clearRect(0,0,cc.width,cc.height);cg.drawImage(bmp,OX,OY,bmp.width*K,bmp.height*K);
+  cg.save();cg.translate(R.x,R.y);cg.rotate(ang());
+  cg.fillStyle='rgba(43,123,255,.2)';cg.fillRect(-R.w/2,-R.w*.7,R.w,R.w*1.4);
+  cg.strokeStyle='#2b7bff';cg.lineWidth=4;cg.strokeRect(-R.w/2,-R.w*.7,R.w,R.w*1.4);cg.restore();
+}
+let drag=false;
+const mv=e=>{R.x=e.clientX;R.y=e.clientY;draw()};
+cc.onpointerdown=e=>{drag=true;mv(e)};cc.onpointermove=e=>{if(drag)mv(e)};
+addEventListener('pointerup',()=>drag=false);
+$('#csz').oninput=()=>{R.w=bmp.width*K*$('#csz').value/100;draw()};
+$('#crot').oninput=draw;
+$('#cno').onclick=()=>$('#crop').classList.remove('on');
+$('#cok').onclick=()=>{
+  const o=document.createElement('canvas');o.width=500;o.height=700;
+  const g=o.getContext('2d'),sw=R.w/K;
+  g.translate(250,350);g.rotate(-ang());g.scale(500/sw,500/sw);
+  g.drawImage(bmp,-(R.x-OX)/K,-(R.y-OY)/K);
+  o.toBlob(async b=>{await idb('put','c_'+tgt,b);$('#crop').classList.remove('on');list()},'image/jpeg',.92);
+};
+</script>
+</body>
+</html>

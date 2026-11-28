@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e10">
+<link rel="manifest" href="manifest.json">
+<title>Below – Paramètres</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <a class="btn" href="index.html">← Retour</a>
+  <h1>Paramètres</h1>
+
+  <h2>Fond d’écran</h2>
+  <button id="wbtn">Choisir une capture d’écran</button>
+  <p class="s" id="wmsg">Une capture de ton écran d’accueil. Un appui dessus ouvrira la fausse appli photo.</p>
+
+  <h2>Caméra</h2>
+  <div class="row"><label>Caméra utilisée</label>
+    <select id="cam"><option value="user">Frontale</option><option value="environment">Arrière</option></select></div>
+
+  <h2>Tours (jusqu’à 5)</h2>
+  <div class="chips" id="chips"></div>
+  <div id="fields" style="display:flex;flex-direction:column;gap:12px"></div>
+
+  <h2>Cartes</h2>
+  <a class="btn" href="cartes.html">Mes cartes (faces et dos)</a>
+
+  <div style="height:10px"></div>
+  <a class="btn go" href="tour.html" style="font-size:17px;padding:16px">Jouer ce tour</a>
+</main>
+<input type="file" id="pick" accept="image/*" hidden>
+<script src="below.js"></script>
+<script>
+function fields(){
+  const box=$('#fields');box.innerHTML='';
+  FIELDS.forEach(f=>{
+    const row=document.createElement('div'),lb=document.createElement('label');row.className='row';
+    let inp;
+    if(f[2]==='sel'){inp=document.createElement('select');f[3].forEach(o=>inp.add(new Option(o[1],o[0])))}
+    else{inp=document.createElement('input');inp.type=f[2]==='rng'?'range':'text';
+      if(f[2]==='rng'){inp.min=f[3];inp.max=f[4];inp.step=f[5]}}
+    inp.value=S.T[S.cur][f[0]];
+    const lab=()=>lb.textContent=f[1]+(f[2]==='rng'?' : '+S.T[S.cur][f[0]]:'');
+    inp.oninput=()=>{S.T[S.cur][f[0]]=f[2]==='rng'?+inp.value:inp.value;save();lab();if(f[0]==='name')chips($('#chips'),fields)};
+    lab();row.append(lb,inp);box.append(row);
+  });
+}
+chips($('#chips'),fields);fields();
+$('#cam').value=S.cam;$('#cam').onchange=()=>{S.cam=$('#cam').value;save()};
+$('#wbtn').onclick=()=>{$('#pick').value='';$('#pick').click()};
+$('#pick').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{await idb('put','wall',await shrink(f,1600));$('#wmsg').textContent='Fond d’écran enregistré ✓'}
+  catch(x){$('#wmsg').textContent='Impossible d’enregistrer cette image, essaie-en une autre.'}
+};
+</script>
+</body>
+</html>

@@ -3,18 +3,19 @@ const $=(s,r=document)=>r.querySelector(s);
 const CARDS=[['as','As de trèfle'],['bleu','Dos Bicycle bleu'],['rouge','Dos Bicycle rouge'],['p1','Carte perso 1'],['p2','Carte perso 2']];
 const FIELDS=[
  ['name','Nom du tour','txt'],
- ['card','Carte qui passe','sel',CARDS],
- ['n','Nombre de passages','sel',[['1','1 passage'],['2','2 passages']]],
- ['dir','Sens du 1er passage','sel',[['g','Gauche → droite'],['d','Droite → gauche']]],
- ['dir2','Sens du 2e passage','sel',[['rev','Sens inverse'],['same','Même sens']]],
- ['ring','Durée du rond (s)','rng',1,15,.5],
- ['pass','Durée d’un passage (s)','rng',.5,8,.1],
- ['gap','Pause entre les passages (s)','rng',0,5,.5],
- ['vis','Partie de la carte visible (%)','rng',20,90,1],
- ['size','Largeur de la carte (%)','rng',25,80,1],
- ['tilt','Inclinaison (°)','rng',-15,15,1]
+ ['card','Carte qui passe','card'],
+ ['ring','Durée du rond (la carte passe dès qu’il est terminé)','num','s',[3,5,8,10],.5,30],
+ ['n','Nombre de passages','opt',[['1','1 passage'],['2','2 passages']]],
+ ['dir','Sens du 1er passage','opt',[['g','Gauche → droite'],['d','Droite → gauche']]],
+ ['dir2','Sens du 2e passage','opt',[['rev','Sens inverse'],['same','Même sens']]],
+ ['pass','Vitesse : temps de traversée de la carte','num','s',[1,1.5,2,3],.3,10],
+ ['gap','Pause entre les deux passages','num','s',[0,.5,1,2],0,10],
+ ['vis','Partie visible de la carte','num','%',[30,40,50,60,70],10,95],
+ ['size','Largeur de la carte','num','%',[35,40,46,55,65],20,90],
+ ['tilt','Inclinaison','num','°',[-10,0,3,10,15,30,45],-60,60],
+ ['rsize','Taille du rond en haut','num','px',[14,18,22,28],8,44]
 ];
-const dflt=i=>({name:'Tour '+(i+1),card:'as',n:'1',dir:'g',dir2:'rev',ring:5,pass:1.6,gap:.5,vis:50,size:46,tilt:3});
+const dflt=i=>({name:'Tour '+(i+1),card:'as',n:'1',dir:'g',dir2:'rev',ring:5,pass:1.6,gap:.5,vis:50,size:46,tilt:3,rsize:20});
 const S={T:[0,1,2,3,4].map(dflt),cur:0,cam:'user'};
 try{const s=JSON.parse(localStorage.getItem('below3'));if(s){S.cur=s.cur|0;S.cam=s.cam||'user';S.T=S.T.map((d,i)=>({...d,...(s.T[i]||{})}))}}catch(e){}
 const save=()=>{try{localStorage.setItem('below3',JSON.stringify({T:S.T,cur:S.cur,cam:S.cam}))}catch(e){}};
@@ -67,10 +68,7 @@ const IMG={};
 async function loadCard(id){const b=await idb('get','c_'+id);IMG[id]=round(b?await createImageBitmap(b):DEF[id]())}
 async function loadAll(){for(const [id] of CARDS)await loadCard(id)}
 
-/* Boutons des 5 tours */
-function chips(el,cb){
-  el.innerHTML='';
-  S.T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.name;b.className=i===S.cur?'on':'';
-    b.onclick=()=>{S.cur=i;save();chips(el,cb);cb&&cb()};el.append(b)});
-}
+const qs=new URLSearchParams(location.search);
+const cardName=id=>(CARDS.find(c=>c[0]===id)||['',''])[1];
+const cardURL=id=>new Promise(r=>IMG[id].toBlob(b=>r(URL.createObjectURL(b)),'image/png'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

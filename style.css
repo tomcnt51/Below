@@ -6,19 +6,34 @@ h1{font-size:28px;margin:8px 0;font-weight:600}
 h2{font-size:15px;margin:20px 0 2px;color:var(--mute);font-weight:600}
 p.s{color:var(--mute);font-size:13px;margin:4px 0}
 .row{display:flex;gap:10px;align-items:center}
-.row label{flex:0 0 150px;color:var(--mute);font-size:14px}
-select,input[type=text],input[type=range]{flex:1;min-width:0}
-select,input[type=text]{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:16px}
+.row label{flex:0 0 120px;color:var(--mute);font-size:14px}
+select,input[type=text],input[type=number],input[type=range]{flex:1;min-width:0}
+select,input[type=text],input[type=number]{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:16px}
 input[type=range]{accent-color:var(--acc)}
 button,a.btn{display:block;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:16px;text-align:center;text-decoration:none;font-family:inherit}
 button.go,a.go{background:var(--acc);border-color:var(--acc);font-weight:600;font-size:20px;padding:20px}
-.chips{display:flex;gap:8px}
-.chips button{flex:1;padding:10px 4px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chips button.on{border-color:var(--acc);background:#2a1519}
+.tourname{font-size:22px;font-weight:600;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:center}
+.slot{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);text-decoration:none}
+.slot span{color:var(--mute);font-size:13px}
+.slot.on{border-color:var(--acc);background:#2a1519}
+.fld{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.fld>.l{color:var(--mute);font-size:14px}
+.num{display:flex;align-items:center;gap:8px}
+.num input{flex:none;width:110px;text-align:center;font-size:18px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{padding:9px 14px;font-size:15px}
+.opts button.on{border-color:var(--acc);background:#2a1519}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs canvas{width:54px;height:76px;border-radius:6px;border:2px solid transparent;background:#333}
+.thumbs canvas.on{border-color:var(--acc)}
 .crow{display:flex;align-items:center;gap:10px;margin:6px 0}
 .crow span{flex:1}
 .crow canvas{width:50px;height:70px;border-radius:5px;background:#333}
 .crow button{padding:10px 14px;font-size:14px}
+#simbox{position:fixed;left:0;right:0;bottom:0;height:38vh;background:#08080a;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:4}
+#simbox small{color:var(--mute);font-size:11px}
+#simwrap{overflow:hidden;border-radius:10px;border:1px solid var(--line)}
+#sim{width:390px;height:844px;border:0;display:block;transform-origin:0 0;pointer-events:none}
 #crop{display:none;position:fixed;inset:0;background:var(--bg);z-index:5;touch-action:none}
 #crop.on{display:block}
 #cc{position:absolute;left:0;top:0}
